@@ -306,5 +306,11 @@
   },
   "lanier islands resort, atlanta, ga": null,
   "churchill grounds jazz cafe, atlanta, ga": null,
-  "wild heaven beer west end, atlanta, ga": null
+  "wild heaven beer west end, atlanta, ga": null,
+  "neighborhood planning unit e, atlanta, ga": null,
+  "rialto center for the arts at georgia state university, atlanta, ga": null,
+  "the cathedral of st. philip, atlanta, ga": {
+    "lat": 33.8307071,
+    "lng": -84.3872831
+  }
 }
