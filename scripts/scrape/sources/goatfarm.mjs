@@ -1,4 +1,4 @@
-import { USER_AGENT, categorize, fetchHtml, sleep } from '../util.mjs'
+import { categorize, fetchHtml, fetchIcs, parseIcsDate, parseVEvent, sleep, unescapeIcsText } from '../util.mjs'
 
 const BASE = 'https://www.thegoatfarm.info'
 const LISTING_URL = `${BASE}/events`
@@ -9,39 +9,6 @@ const LAT = 33.785974513235445
 const LNG = -84.4167698115391
 // bounds how many event pages get fetched per run (politeness + runtime)
 const MAX_EVENTS = 80
-
-/** Squarespace event pages expose a clean per-event iCal export at ?format=ical. */
-async function fetchIcs(url) {
-  const res = await fetch(url, {
-    headers: { 'User-Agent': USER_AGENT, Accept: 'text/calendar' },
-    signal: AbortSignal.timeout(20_000),
-  })
-  if (!res.ok) throw new Error(`GET ${url} → ${res.status}`)
-  return res.text()
-}
-
-function unescapeIcsText(v) {
-  return v.replace(/\\,/g, ',').replace(/\\;/g, ';').replace(/\\[nN]/g, ' ').replace(/\\\\/g, '\\').trim()
-}
-
-/** "20260513T230000Z" → "2026-05-13T23:00:00Z" */
-function parseIcsDate(v) {
-  const m = v?.match(/^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})(Z)?$/)
-  if (!m) return undefined
-  const [, y, mo, d, h, mi, s, z] = m
-  return `${y}-${mo}-${d}T${h}:${mi}:${s}${z ? 'Z' : ''}`
-}
-
-function parseVEvent(ics) {
-  // unfold continuation lines (a leading space/tab means "joined with the previous line")
-  const unfolded = ics.replace(/\r\n[ \t]/g, '').replace(/\n[ \t]/g, '')
-  const fields = {}
-  for (const line of unfolded.split(/\r?\n/)) {
-    const m = line.match(/^([A-Z-]+)(?:;[^:]*)?:(.*)$/)
-    if (m) fields[m[1]] = m[2]
-  }
-  return fields
-}
 
 export async function fetchEvents() {
   const $ = await fetchHtml(LISTING_URL)
